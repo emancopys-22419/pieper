@@ -46,7 +46,7 @@ render_header('Footer', 'footer');
   </div>
   <div class="card">
     <h2>Footer-Bild (Stapler)</h2>
-    <?php render_text('footer__staplerImage__src', 'Bild-Pfad', $img['src'] ?? ''); ?>
+    <?php render_media('footer__staplerImage__src', 'Bild', $img['src'] ?? '', 'image'); ?>
     <?php render_text('footer__staplerImage__alt', 'Alt-Text', $img['alt'] ?? ''); ?>
   </div>
   <div class="card">

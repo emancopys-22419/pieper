@@ -49,7 +49,7 @@ render_header('Karriere', 'karriere');
   </div>
   <div class="card">
     <h2>Bild</h2>
-    <?php render_text('karriere__image__src', 'Bild-Pfad', $img['src'] ?? ''); ?>
+    <?php render_media('karriere__image__src', 'Bild', $img['src'] ?? '', 'image'); ?>
     <?php render_text('karriere__image__alt', 'Alt-Text', $img['alt'] ?? ''); ?>
   </div>
   <div class="btn-row">

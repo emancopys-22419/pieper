@@ -68,6 +68,17 @@ function render_header(string $title, string $active = ''): void {
   .flash.err { background: #fde8e8; color: #9b2c2c; border: 1px solid #f4b4b4; }
   .scene-card { border-left: 4px solid var(--lime); }
   .inline { display:flex; gap: 8px; align-items:center; }
+  /* Media input (Bild/Video-Upload) */
+  .media-input { display:flex; gap: 8px; align-items: stretch; }
+  .media-input input[type=text] { flex: 1; }
+  .media-input .btn { padding: 10px 14px; font-size: 14px; white-space: nowrap; }
+  .media-preview { margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; padding: 6px; display: inline-block; background: #fafbfa; max-width: 100%; }
+  .media-preview img { max-width: 260px; max-height: 160px; display: block; border-radius: 4px; }
+  .media-preview video { max-width: 320px; max-height: 180px; display: block; border-radius: 4px; }
+  .media-preview .pl-missing { color: var(--muted); font-size: 12px; padding: 20px 28px; }
+  .upload-status { font-size: 12px; color: var(--muted); margin-top: 4px; min-height: 16px; }
+  .upload-status.err { color: #9b2c2c; }
+  .upload-status.ok { color: #3b6b1b; }
 </style>
 </head>
 <body>
@@ -95,9 +106,78 @@ function render_header(string $title, string $active = ''): void {
 function render_footer(): void {
     ?>
 </main>
+<script>
+document.addEventListener('click', (ev) => {
+  const btn = ev.target.closest('.media-upload');
+  if (!btn) return;
+  const type = btn.dataset.type || 'image';
+  const target = btn.dataset.target;
+  const row = btn.closest('.row');
+  const status = row.querySelector('.upload-status');
+  const preview = row.querySelector('.media-preview');
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = type === 'video' ? 'video/*' : 'image/*';
+  input.onchange = async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('type', type);
+    status.textContent = 'Lade hoch... (' + (Math.round(file.size/1024/1024*10)/10) + ' MB)';
+    status.className = 'upload-status';
+    btn.disabled = true;
+    try {
+      const res = await fetch('upload.php', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (data.ok) {
+        const field = document.getElementsByName(target)[0];
+        if (field) field.value = data.path;
+        status.textContent = 'Upload erfolgreich. Pfad: ' + data.path + '  — jetzt noch unten „Speichern" drücken.';
+        status.className = 'upload-status ok';
+        if (preview) {
+          const src = '../' + data.path.replace(/^\.\//, '') + '?t=' + Date.now();
+          if (type === 'image') preview.innerHTML = '<img src="' + src + '" alt="">';
+          else                  preview.innerHTML = '<video src="' + src + '" controls muted></video>';
+        }
+      } else {
+        status.textContent = 'Fehler: ' + (data.error || 'unbekannt');
+        status.className = 'upload-status err';
+      }
+    } catch (e) {
+      status.textContent = 'Netzwerkfehler: ' + e.message;
+      status.className = 'upload-status err';
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  input.click();
+});
+</script>
 </body>
 </html>
     <?php
+}
+
+function render_media(string $name, string $label, string $value, string $type = 'image', string $hint = ''): void {
+    $nameH = h($name); $valH = h($value);
+    echo '<div class="row"><label for="' . $nameH . '">' . h($label) . '</label>';
+    echo '<div class="media-input">';
+    echo '  <input type="text" name="' . $nameH . '" id="' . $nameH . '" value="' . $valH . '">';
+    echo '  <button type="button" class="btn secondary media-upload" data-type="' . h($type) . '" data-target="' . $nameH . '">Datei wählen...</button>';
+    echo '</div>';
+    echo '<div class="upload-status"></div>';
+    echo '<div class="media-preview">';
+    if ($value !== '') {
+        $src = '../' . ltrim($value, './');
+        if ($type === 'image') echo '<img src="' . h($src) . '" alt="">';
+        else                   echo '<video src="' . h($src) . '" controls muted></video>';
+    } else {
+        echo '<div class="pl-missing">Noch kein ' . ($type==='video' ? 'Video' : 'Bild') . ' gewählt</div>';
+    }
+    echo '</div>';
+    if ($hint) echo '<div class="hint">' . h($hint) . '</div>';
+    echo '</div>';
 }
 
 function render_text(string $name, string $label, $value, string $hint = '', bool $textarea = false): void {

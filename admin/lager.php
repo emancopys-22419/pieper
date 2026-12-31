@@ -49,7 +49,7 @@ render_header('Lagerlogistik', 'lager');
   </div>
   <div class="card">
     <h2>Bild</h2>
-    <?php render_text('lager__image__src', 'Bild-Pfad', $img['src'] ?? ''); ?>
+    <?php render_media('lager__image__src', 'Bild', $img['src'] ?? '', 'image'); ?>
     <?php render_text('lager__image__alt', 'Alt-Text', $img['alt'] ?? ''); ?>
   </div>
   <div class="btn-row">

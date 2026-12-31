@@ -35,10 +35,8 @@ render_header('Hero', 'hero');
   <?php foreach ($scenes as $i => $s): ?>
     <div class="card scene-card">
       <h2>Sequenz <?= $i+1 ?> · <?= h($s['serviceCategory'] ?? '') ?></h2>
-      <div class="grid-2">
-        <?php render_text("scenes__{$i}__videoSrc", 'Video (Desktop)', $s['videoSrc'] ?? '', 'z. B. „./videos/seq1_updated.mp4"'); ?>
-        <?php render_text("scenes__{$i}__mobileVideoSrc", 'Video (Mobil)', $s['mobileVideoSrc'] ?? ''); ?>
-      </div>
+      <?php render_media("scenes__{$i}__videoSrc", 'Video (Desktop)', $s['videoSrc'] ?? '', 'video', 'MP4/WebM, max. 150 MB'); ?>
+      <?php render_media("scenes__{$i}__mobileVideoSrc", 'Video (Mobil)', $s['mobileVideoSrc'] ?? '', 'video', 'MP4/WebM, max. 150 MB'); ?>
       <?php render_text("scenes__{$i}__serviceCategory", 'Kategorie', $s['serviceCategory'] ?? '', 'Transportlogistik oder Lagerlogistik'); ?>
       <?php render_text("scenes__{$i}__overline", 'Vortext (klein)', $s['overline'] ?? ''); ?>
       <div class="grid-2">

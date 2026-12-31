@@ -87,7 +87,7 @@ render_header('Über uns', 'ueber');
     <?php foreach (['truck' => 'LKW-Bild', 'warehouse' => 'Lager-Bild'] as $k => $label):
       $img = $a['images'][$k] ?? []; ?>
     <h3 style="margin-top:0; font-size:15px;"><?= h($label) ?></h3>
-    <?php render_text("about__images__{$k}__src", 'Bild-Pfad', $img['src'] ?? '', 'z. B. „./images/truck_highway_main.webp"'); ?>
+    <?php render_media("about__images__{$k}__src", 'Bild', $img['src'] ?? '', 'image', 'JPG/PNG/WebP, max. 15 MB'); ?>
     <?php render_text("about__images__{$k}__alt", 'Alt-Text', $img['alt'] ?? '', 'Wird von Screenreadern vorgelesen'); ?>
     <hr style="border:0; border-top:1px solid var(--border); margin: 16px 0;">
     <?php endforeach; ?>
