@@ -1,0 +1,10 @@
+# Schutz interner Dateien
+<FilesMatch "^(_auth|_content|_layout)\.php$">
+  Require all denied
+</FilesMatch>
+
+# Backups niemals ausliefern
+RedirectMatch 404 /admin/backups/.*
+
+# Default: index.php
+DirectoryIndex index.php

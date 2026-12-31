@@ -36,6 +36,20 @@ export function ContentProvider({ children }) {
   const [isPreview] = useState(() => isPreviewMode());
   const flashTimer = useRef(null);
 
+  // Runtime-fetch: serverseitig gepflegte content.json (Admin schreibt dort rein)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = `${import.meta.env.BASE_URL || '/'}content.json?t=${Date.now()}`;
+    fetch(url, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && typeof data === 'object' && data.schemaVersion) {
+          setContent(data);
+        }
+      })
+      .catch(() => { /* Fallback bleibt defaultContent */ });
+  }, []);
+
   useEffect(() => {
     if (!isPreview || typeof window === 'undefined') return;
 
